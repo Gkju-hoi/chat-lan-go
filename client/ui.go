@@ -60,6 +60,8 @@ func (a *App) Run() {
 		screen := a.screen
 		a.mu.Unlock()
 
+		if scanner.Err() != nil {
+		}
 		if screen == screenMenu {
 			a.handleMenuInput(line)
 		} else {
@@ -165,7 +167,6 @@ func (a *App) renderMenu() {
 	for i, u := range a.users {
 		fmt.Printf("%2d) %s%s\n", i+1, u.Name, unreadMark(a.unread[u.ID]))
 	}
-
 	fmt.Println(strings.Repeat("-", 50))
 	fmt.Println("Введите номер собеседника, 0 — общий чат, q — выход:")
 }

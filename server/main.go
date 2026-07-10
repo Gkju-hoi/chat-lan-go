@@ -32,14 +32,11 @@ func main() {
 		log.Fatal("не удалось открыть базу:", err)
 	}
 
-
 	n, _ := store.CountUsers()
 	atomic.StoreInt64(&userCounter, int64(n))
 
-
 	hub = NewHub()
 	go hub.Run()
-
 
 	r := gin.Default()
 	r.GET("/ws", wsHandler)
@@ -74,12 +71,10 @@ func handleConn(conn *websocket.Conn) {
 		return
 	}
 
-
 	id := fmt.Sprintf("u%d", atomic.AddInt64(&userCounter, 1))
 	if err := store.SaveUser(id, first.FirstName, first.LastName); err != nil {
 		log.Println("не удалось сохранить пользователя:", err)
 	}
-
 
 	client := &Client{
 		id:        id,
@@ -89,17 +84,12 @@ func handleConn(conn *websocket.Conn) {
 		send:      make(chan []byte, 64),
 	}
 
-
 	go writePump(client)
-
-
 
 	okBytes, _ := json.Marshal(protocol.Msg{Type: protocol.TypeRegisterOK, UserID: id})
 	client.send <- okBytes
 
-
 	hub.register <- client
-
 
 	readPump(client)
 }
@@ -120,7 +110,6 @@ func readPump(c *Client) {
 		hub.unregister <- c
 		store.SetOnline(c.id, false)
 	}()
-
 	for {
 		var m protocol.Msg
 
@@ -138,7 +127,6 @@ func readPump(c *Client) {
 			})
 			hub.broadcast <- out
 
-
 		case protocol.TypePrivateMsg:
 			ts := time.Now().UTC().Format(time.RFC3339)
 			store.SaveMessage(c.id, m.To, false, m.Text, ts)
@@ -147,7 +135,6 @@ func readPump(c *Client) {
 			})
 			hub.directCh <- direct{to: m.To, data: out}
 			hub.directCh <- direct{to: c.id, data: out}
-
 
 		case protocol.TypeHistoryRequest:
 			var msgs []protocol.Message

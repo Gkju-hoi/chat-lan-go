@@ -5,7 +5,6 @@ import (
 
 	"github.com/Gkju-hoi/chat-lan-go/protocol"
 
-
 	_ "modernc.org/sqlite"
 )
 
@@ -20,11 +19,7 @@ func OpenStore(path string) (*Store, error) {
 		return nil, err
 	}
 
-
-
-
 	db.SetMaxOpenConns(1)
-
 
 	schema := `
 	CREATE TABLE IF NOT EXISTS users (
